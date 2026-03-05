@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>慈濟大學人文傳播暨社會科學院 - 新鮮人入學指南</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            light: '#e6f2f0',
+                            DEFAULT: '#2a9d8f', /* Calm Teal */
+                            dark: '#21867a',
+                        },
+                        warm: {
+                            bg: '#fdfbf7', /* Very light warm neutral */
+                            card: '#ffffff',
+                            accent: '#e76f51', /* Warm orange accent */
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #fdfbf7;
+            color: #334155;
+        }
+
+        /* Mandatory Chart Container Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px; /* Constrain max width */
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px; /* Base height */
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        .tab-btn.active {
+            border-left-color: #2a9d8f;
+            background-color: #e6f2f0;
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-light selection:text-brand-dark">
+
+    <!-- Chosen Palette: Warm Neutral (Beige/White) with Calm Teal primary and warm Orange/Amber accents. Conveys growth, calm, and humanity. -->
+    
+    <!-- Application Structure Plan: 
+         1. Hero/Welcome: Sets the tone, introduces the Dean's core message immediately.
+         2. 5 Core Highlights (Interactive Tabs): Allows deep dive into the college's strengths without overwhelming vertical scroll. 
+         3. Department Explorer (Interactive Doughnut Chart): Replaces the static table with a visual, clickable wheel. Users click a slice to see department details below, creating an active discovery process for their potential major.
+         4. Freshman First Mile (Card Grid): Organizes the practical "what to expect" into study vs. life categories for easy scanning.
+         5. Footer: Actionable links and final tips.
+         Reasoning: This structure guides the user from the "big picture" (vision/highlights) down to "specifics" (departments), and finally to "practical next steps", maximizing engagement for an incoming student. 
+    -->
+
+    <!-- Visualization & Content Choices: 
+         - Dean's Message -> Goal: Inspiration -> Viz: Prominent Hero Text Block -> Interaction: None -> Justification: Sets immediate emotional tone.
+         - 5 Highlights -> Goal: Inform/Organize -> Viz: Vertical Interactive Tabs -> Interaction: Click to reveal content -> Justification: Chunks dense text into manageable, user-selected pieces.
+         - Department Map -> Goal: Explore/Organize -> Viz: Doughnut Chart (Chart.js) acting as a navigation wheel -> Interaction: Click slice to update detail card -> Justification: Transforms a boring table into an engaging discovery tool. NO SVG/Mermaid used.
+         - Freshman Steps -> Goal: Inform -> Viz: Styled HTML Cards with Unicode Icons -> Interaction: Hover effects -> Justification: Clean, scannable layout for practical info.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. Relying on Tailwind, HTML structures, Unicode, and Chart.js canvas. -->
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-warm-card/90 backdrop-blur-md shadow-sm border-b border-gray-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 flex items-center font-bold text-xl text-brand-dark tracking-wide">
+                    🎓 TCU HCSC <span class="hidden sm:inline ml-2 text-sm font-normal text-gray-500">新生入學指南</span>
+                </div>
+                <div class="hidden md:flex space-x-8 text-sm font-medium text-gray-600">
+                    <a href="#highlights" class="hover:text-brand transition-colors">核心亮點</a>
+                    <a href="#departments" class="hover:text-brand transition-colors">學系探索</a>
+                    <a href="#first-mile" class="hover:text-brand transition-colors">第一哩路</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative pt-20 pb-16 md:pt-32 md:pb-24 overflow-hidden">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-gray-900 tracking-tight leading-tight mb-6">
+                歡迎來到慈濟大學<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand to-teal-500">人文傳播暨社會科學院</span>
+            </h1>
+            <p class="mt-4 max-w-2xl mx-auto text-xl text-gray-600">
+                這是一個強調「以人為本」、結合「專業實務」與「人文關懷」的學習殿堂。
+            </p>
+            
+            <div class="mt-12 bg-white rounded-2xl p-8 shadow-xl max-w-3xl mx-auto border-t-4 border-brand transform transition hover:-translate-y-1">
+                <div class="text-4xl text-brand-light mb-2">❝</div>
+                <p class="text-lg md:text-xl text-gray-700 italic leading-relaxed">
+                    在科技浪潮下，<strong>「人文關懷」</strong>才是無法被取代的核心價值。<br>
+                    進入人社院，你不只是學習一門專業，更是學習如何成為一個「對社會有溫度」的人才。
+                </p>
+                <div class="mt-4 text-sm font-bold text-gray-500 uppercase tracking-wider">
+                    — 現任院長 許峻嘉博士
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Core Highlights Section -->
+    <section id="highlights" class="py-16 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-gray-900 flex items-center">
+                    <span class="text-3xl mr-3">🌟</span> 學院五大核心亮點
+                </h2>
+                <p class="mt-4 text-gray-600 max-w-3xl leading-relaxed">
+                    人社院擁有多元且獨特的學習資源。以下展示了我們最引以為傲的五大特色。<strong>請點擊左側的標籤</strong>，深入了解每一項特色能為你的大學生活帶來什麼樣的加值。
+                </p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-8 bg-warm-bg rounded-2xl p-6 border border-gray-100 shadow-sm">
+                <!-- Tab Controls -->
+                <div class="w-full md:w-1/3 flex flex-col space-y-2" id="highlight-tabs">
+                    <!-- Buttons generated by JS -->
+                </div>
+
+                <!-- Tab Content -->
+                <div class="w-full md:w-2/3 bg-white rounded-xl p-8 shadow-inner min-h-[250px] flex items-center" id="highlight-content">
+                    <div id="hl-text-container" class="fade-in">
+                        <h3 class="text-2xl font-bold text-brand-dark mb-4" id="hl-title">請選擇左側亮點</h3>
+                        <div class="text-gray-600 leading-relaxed text-lg space-y-3" id="hl-desc">
+                            點擊左側選單以探索人社院的豐富資源。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Department Explorer Section -->
+    <section id="departments" class="py-20 bg-warm-bg">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 flex items-center justify-center">
+                    <span class="text-3xl mr-3">📚</span> 學系地圖：你的專業選擇
+                </h2>
+                <p class="mt-4 text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                    學院下設七個學系/學程，每個領域都有其獨特魅力。<strong>點擊下方的圖表區塊</strong>，發掘各學系的學習焦點與獨家亮點，找到最適合你的發展舞台。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- Interactive Chart Container -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-100 relative">
+                    <div class="absolute top-4 left-4 bg-brand-light text-brand-dark text-xs px-2 py-1 rounded font-semibold z-10">互動探索</div>
+                    <div class="chart-container">
+                        <canvas id="deptChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-gray-400 mt-4">⬆ 點擊圓餅圖區塊查看詳細資訊</p>
+                </div>
+
+                <!-- Department Detail Panel -->
+                <div id="dept-detail-panel" class="bg-white rounded-2xl shadow-xl p-8 border-t-8 border-brand transform transition-all duration-300 h-full flex flex-col justify-center min-h-[350px]">
+                    <div class="text-center text-gray-400 italic" id="dept-placeholder">
+                        <span class="text-5xl block mb-4">👆</span>
+                        請點擊左側圖表中的學系以顯示詳細資訊
+                    </div>
+                    
+                    <div id="dept-content" class="hidden fade-in">
+                        <h3 class="text-3xl font-bold text-gray-900 mb-2" id="dept-name">學系名稱</h3>
+                        <div class="w-16 h-1 bg-warm-accent mb-6"></div>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <h4 class="text-sm font-bold text-brand uppercase tracking-wider mb-2">🎯 學習焦點</h4>
+                                <p class="text-gray-700 bg-gray-50 p-4 rounded-lg border border-gray-100" id="dept-focus">焦點內容</p>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-brand uppercase tracking-wider mb-2">✨ 特色亮點</h4>
+                                <p class="text-gray-700 bg-brand-light/30 p-4 rounded-lg border border-brand-light" id="dept-highlight">亮點內容</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- First Mile Section -->
+    <section id="first-mile" class="py-16 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 flex items-center">
+                    <span class="text-3xl mr-3">🧭</span> 大一新鮮人第一哩路
+                </h2>
+                <p class="mt-4 text-gray-600 max-w-3xl leading-relaxed">
+                    從高中跨入大學，生活將迎來巨大轉變。我們整理了課業與校園生活的重點，幫助你提早準備，安心展開這趟旅程。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Academic Focus -->
+                <div class="bg-warm-bg rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow border border-gray-100">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center border-b pb-4">
+                        <span class="text-2xl mr-2 text-brand">📅</span> 必修與通識重點
+                    </h3>
+                    <ul class="space-y-6">
+                        <li class="flex items-start">
+                            <span class="bg-white p-2 rounded-full shadow-sm text-lg mr-4 border border-gray-100">🌱</span>
+                            <div>
+                                <h4 class="font-bold text-gray-900 text-lg">生命教育 / 慈濟人文</h4>
+                                <p class="text-gray-600 mt-1">大一必修核心，引導探索生命價值與培養服務精神。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="bg-white p-2 rounded-full shadow-sm text-lg mr-4 border border-gray-100">🗣️</span>
+                            <div>
+                                <h4 class="font-bold text-gray-900 text-lg">外語能力提升</h4>
+                                <p class="text-gray-600 mt-1">外語教學中心提供多元英文分級課程與外檢補助。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="bg-white p-2 rounded-full shadow-sm text-lg mr-4 border border-gray-100">🧩</span>
+                            <div>
+                                <h4 class="font-bold text-gray-900 text-lg">通識五大領域</h4>
+                                <p class="text-gray-600 mt-1">科學、人文、藝術、社科、語言，鼓勵廣泛探索志趣。</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Campus Life -->
+                <div class="bg-warm-bg rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow border border-gray-100">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center border-b pb-4">
+                        <span class="text-2xl mr-2 text-brand">🏠</span> 校園生活與環境
+                    </h3>
+                    <ul class="space-y-6">
+                        <li class="flex items-start">
+                            <span class="bg-white p-2 rounded-full shadow-sm text-lg mr-4 border border-gray-100">🏞️</span>
+                            <div>
+                                <h4 class="font-bold text-gray-900 text-lg">介仁校區</h4>
+                                <p class="text-gray-600 mt-1">人社院主要所在地，景色優美，校風溫馨且步調悠閒。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="bg-white p-2 rounded-full shadow-sm text-lg mr-4 border border-gray-100">👨‍👩‍👧‍👦</span>
+                            <div>
+                                <h4 class="font-bold text-gray-900 text-lg">生活導師制度</h4>
+                                <p class="text-gray-600 mt-1">除了教授，還有慈誠懿德會的志工家長陪伴，每個月一次的聚會是心靈充電的好時機。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="bg-white p-2 rounded-full shadow-sm text-lg mr-4 border border-gray-100">🛏️</span>
+                            <div>
+                                <h4 class="font-bold text-gray-900 text-lg">宿舍設施</h4>
+                                <p class="text-gray-600 mt-1">校內宿舍齊全，提供舒適的閱讀區與公共空間，生活機能完善。</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer & Final Tips -->
+    <footer class="bg-gray-900 text-white py-12 border-t-4 border-brand">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                <div>
+                    <h3 class="text-2xl font-bold mb-4 flex items-center text-warm-accent">
+                        <span class="mr-2">💡</span> 給新鮮人的小建議
+                    </h3>
+                    <p class="text-gray-300 leading-relaxed text-lg bg-gray-800 p-6 rounded-xl border border-gray-700">
+                        大一這一年，多利用學院的「媒體製作中心」或參與跨系社團，花蓮的好山好水與慈大的多元資源，將是你職涯探索的最佳起點！
+                    </p>
+                </div>
+                
+                <div class="md:text-right">
+                    <h4 class="text-lg font-semibold text-gray-400 mb-4 uppercase tracking-wider">🔗 相關實用連結</h4>
+                    <div class="flex flex-col space-y-3 md:items-end">
+                        <a href="https://hcsc.tcu.edu.tw/" target="_blank" class="inline-flex items-center text-brand hover:text-white transition-colors">
+                            <span class="mr-2">🌐</span> 人社院官方網站 ↗
+                        </a>
+                        <a href="https://freshman.tcu.edu.tw/" target="_blank" class="inline-flex items-center text-brand hover:text-white transition-colors">
+                            <span class="mr-2">🎒</span> 慈濟大學新鮮人專區 ↗
+                        </a>
+                        <a href="https://radio.tcu.edu.tw/" target="_blank" class="inline-flex items-center text-brand hover:text-white transition-colors">
+                            <span class="mr-2">📻</span> 實習廣播電台 FM88.3 ↗
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 pt-8 border-t border-gray-800 text-center text-sm text-gray-500">
+                <p>資料來源：慈濟大學人文傳播暨社會科學院新鮮人指南</p>
+                <p class="mt-2">互動體驗網頁設計</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Data Storage based on Source Report
+        const highlightsData = [
+            {
+                id: 'media',
+                title: '專業媒體資源與教學中心',
+                points: [
+                    '擁有全台獨具規模的「實習廣播電臺」與「媒體製作暨教學中心」。',
+                    '與大愛電視台緊密串連，提供實務教學與業師引導。'
+                ]
+            },
+            {
+                id: 'cross',
+                title: '跨領域人才培育',
+                points: [
+                    '橫跨人文、傳播與社會科學三大領域，學生可跨系選修，培養多元職場競爭力。',
+                    '與東華大學共享學術資源與圖書設備，打造東台灣最強學術重鎮。'
+                ]
+            },
+            {
+                id: 'practice',
+                title: '紮實的實務與實習制度',
+                points: [
+                    '傳播學系採「見習」與「全學期實習」二階段訓練，畢業即具備業界即戰力。',
+                    '社工系、兒家系等皆有完善的田野實踐與專業實習規劃。'
+                ]
+            },
+            {
+                id: 'humanism',
+                title: '慈濟人文與志工精神',
+                points: [
+                    '特有的「慈誠懿德爸媽」制度，陪伴你在求學過程中的生活與心靈成長。',
+                    '結合服務學習，將課本知識轉化為對社會弱勢的實際關懷。'
+                ]
+            },
+            {
+                id: 'global',
+                title: '國際視野與全球佈局',
+                points: [
+                    '慈濟基金會全球據點支持，提供海外志工及跨國實習機會。',
+                    '設有國際數位媒體科技學位學程，對接國際化教學環境。'
+                ]
+            }
+        ];
+
+        const departmentsData = [
+            { name: '傳播學系', focus: '數位影音、整合行銷、新聞敘事', highlight: '與大愛電視台合作、金鐘獎得主經營實習電台。', color: '#2a9d8f' },
+            { name: '社會工作學系', focus: '社會政策、個案管理、弱勢關懷', highlight: '結合慈濟慈善事業體，提供豐沛實踐資源。', color: '#e76f51' },
+            { name: '兒童發展與家庭教育學系', focus: '幼兒教育、家庭諮詢、特殊教育', highlight: '設有模擬教學中心，強調理論與實作並重。', color: '#f4a261' },
+            { name: '人類發展與心理學系', focus: '心理諮商、行為研究、人類學', highlight: '深入探討人與社會、文化的互動，設有碩士班。', color: '#e9c46a' },
+            { name: '東方語文學系', focus: '文學創作、日語/中文雙語應用', highlight: '強調文化創意與跨文化溝通能力。', color: '#264653' },
+            { name: '外語暨新興科技應用學系', focus: '英語專業、數位應用、翻譯', highlight: '原外語系轉型，強調外語與數位科技的跨域結合。', color: '#457b9d' },
+            { name: '國際數位媒體科技學程', focus: '全英語授課、互動媒體、XR技術', highlight: '專攻AR/VR/MR與互動設計，培養國際化人才。', color: '#1d3557' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. Highlights Tab Logic ---
+            const tabsContainer = document.getElementById('highlight-tabs');
+            const hlTitle = document.getElementById('hl-title');
+            const hlDesc = document.getElementById('hl-desc');
+            const hlTextContainer = document.getElementById('hl-text-container');
+
+            function renderTabs() {
+                highlightsData.forEach((hl, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = `tab-btn text-left px-5 py-4 border-l-4 border-transparent hover:bg-gray-50 text-gray-600 transition-all rounded-r-lg ${index === 0 ? 'active' : ''}`;
+                    btn.innerHTML = `<span class="font-bold mr-2 text-brand opacity-50">0${index+1}</span> ${hl.title}`;
+                    btn.onclick = () => selectTab(index, btn);
+                    tabsContainer.appendChild(btn);
+                });
+                // Initialize first tab
+                updateTabContent(0);
+            }
+
+            function selectTab(index, btnElement) {
+                // Update active class
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                btnElement.classList.add('active');
+                
+                // Animate content change
+                hlTextContainer.classList.remove('fade-in');
+                void hlTextContainer.offsetWidth; // trigger reflow
+                updateTabContent(index);
+                hlTextContainer.classList.add('fade-in');
+            }
+
+            function updateTabContent(index) {
+                const data = highlightsData[index];
+                hlTitle.textContent = data.title;
+                hlDesc.innerHTML = `<ul class="list-disc pl-5 space-y-2">` + 
+                    data.points.map(p => `<li>${p}</li>`).join('') + 
+                    `</ul>`;
+            }
+
+            renderTabs();
+
+            // --- 2. Department Chart Logic (Chart.js) ---
+            const ctx = document.getElementById('deptChart').getContext('2d');
+            
+            // Prepare Data for Chart
+            const labels = departmentsData.map(d => d.name);
+            const colors = departmentsData.map(d => d.color);
+            // Equal weights for the doughnut slices
+            const dataValues = new Array(departmentsData.length).fill(1); 
+
+            const deptChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: dataValues,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, /* Crucial for container constraint */
+                    layout: {
+                        padding: 10
+                    },
+                    plugins: {
+                        legend: {
+                            display: false // Hide default legend to use custom interaction
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' 點擊查看詳情';
+                                }
+                            },
+                            backgroundColor: 'rgba(31, 41, 55, 0.9)',
+                            padding: 12,
+                            titleFont: { size: 14, family: "'Noto Sans TC', sans-serif" },
+                            bodyFont: { size: 12, family: "'Noto Sans TC', sans-serif" }
+                        }
+                    },
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            const dataIndex = elements[0].index;
+                            showDeptDetails(dataIndex);
+                        }
+                    },
+                    onHover: (event, elements) => {
+                        event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+                    }
+                }
+            });
+
+            // Handle Department Detail Panel Update
+            const placeholder = document.getElementById('dept-placeholder');
+            const content = document.getElementById('dept-content');
+            const nameEl = document.getElementById('dept-name');
+            const focusEl = document.getElementById('dept-focus');
+            const highlightEl = document.getElementById('dept-highlight');
+
+            function showDeptDetails(index) {
+                const data = departmentsData[index];
+                
+                // Hide placeholder, show content with animation
+                placeholder.classList.add('hidden');
+                content.classList.remove('hidden');
+                
+                content.classList.remove('fade-in');
+                void content.offsetWidth; // reflow
+                
+                // Populate data
+                nameEl.textContent = data.name;
+                nameEl.style.color = data.color;
+                focusEl.innerHTML = data.focus.split('、').map(item => `<span class="inline-block bg-white px-2 py-1 rounded shadow-sm text-sm m-1 border">${item}</span>`).join('');
+                highlightEl.textContent = data.highlight;
+                
+                // Add border color match to panel
+                document.getElementById('dept-detail-panel').style.borderColor = data.color;
+                
+                content.classList.add('fade-in');
+            }
+        });
+    </script>
+</body>
+</html>
